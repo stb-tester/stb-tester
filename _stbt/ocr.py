@@ -49,6 +49,11 @@ _ocr_replacements = {
     '–': '-',
     '—': '-',
     '―': '-',
+}
+# Revert _tesseract_transtab in stb-tester v35
+_tesseract_transtab = dict(
+    (ord(amb), to) for amb, to in _ocr_replacements.items())
+_ocr_replacements.update({
     '−': '-',
     '′': "'",
     '″': '"',
@@ -60,7 +65,7 @@ _ocr_replacements = {
     '∼': '~',
     '∙': '•',
     '⋅': '·',
-}
+})
 # Fullwidth ASCII and Roman numerals:
 _ocr_replacements.update(
     (c, unicodedata.normalize("NFKC", c))
@@ -345,8 +350,9 @@ def ocr(
     return text
 
 
-def ocr_postprocess(text: str, corrections: Optional[CorrectionsT]) -> str:
-    text = text.strip().translate(_ocr_transtab)
+def ocr_postprocess(text: str, corrections: Optional[CorrectionsT],
+                    transtab: dict[int, str] | None = None) -> str:
+    text = text.strip().translate(transtab or _ocr_transtab)
     return apply_ocr_corrections(text, corrections)
 
 
@@ -721,14 +727,17 @@ _T = typing.TypeVar("_T")
 
 
 def find_phrase(words: list[tuple[str, _T]], phrase: list[str],
-                case_sensitive: bool) -> list[tuple[str, _T]] | None:
+                case_sensitive: bool, transtab: dict[int, str] | None = None,
+                ) -> list[tuple[str, _T]] | None:
+    if transtab is None:
+        transtab = _ocr_transtab
     if case_sensitive:
         lower = lambda s: s
     else:
         lower = lambda s: s.lower()
 
-    words_only = [(lower(w).translate(_ocr_transtab), x) for w, x in words]
-    phrase = [lower(w).translate(_ocr_transtab) for w in phrase]
+    words_only = [(lower(w).translate(transtab), x) for w, x in words]
+    phrase = [lower(w).translate(transtab) for w in phrase]
 
     # Dumb and poor algorithmic complexity but succint and simple
     if len(phrase) <= len(words_only):

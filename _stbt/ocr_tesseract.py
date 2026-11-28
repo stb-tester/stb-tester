@@ -14,6 +14,7 @@ from . import imgproc_cache
 from .imgutils import crop, FrameT
 from .logging import ImageLogger, warn
 from .ocr import (
+    _tesseract_transtab,
     CommonArgs,
     CorrectionsT,
     find_phrase,
@@ -46,7 +47,7 @@ def ocr_tesseract(
         common_args, dataclasses.replace(tess_args, tesseract_config=_config),
         tesseract_user_patterns, tesseract_user_words, imglog)
     assert text is not None
-    text = ocr_postprocess(text, corrections)
+    text = ocr_postprocess(text, corrections, _tesseract_transtab)
     imglog.html(_TESSERACT_DEBUG_TEMPLATE, match_text=False, output=text,
                 title="stbt.ocr")
     return text
@@ -481,7 +482,7 @@ def _hocr_iterate(hocr):
 def _hocr_find_phrase(hocr, phrase, case_sensitive):
     return find_phrase(
         [(w, elem) for w, elem in _hocr_iterate(hocr) if w.strip() != ''],
-        phrase, case_sensitive)
+        phrase, case_sensitive, _tesseract_transtab)
 
 
 def _hocr_elem_region(elem):
