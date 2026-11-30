@@ -64,7 +64,8 @@ _ocr_replacements.update({
     '∕': '/',
     '∼': '~',
     '∙': '•',
-    '⋅': '·',
+    '⋅': '•',
+    '·': '•',
 })
 # Fullwidth ASCII and Roman numerals:
 _ocr_replacements.update(
