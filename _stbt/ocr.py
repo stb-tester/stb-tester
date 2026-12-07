@@ -509,7 +509,7 @@ def ocr_eq(a: str, b: str) -> bool:
     `stbt.ocr` sometimes mistakes some characters, such as "O" instead of "0",
     especially when reading short fragments of text without enough context.
     ``ocr_eq`` wil treat such characters as equal to each other. It also ignores
-    spaces and punctuation. For example:
+    spaces, punctuation, and accents. For example:
 
     >>> ocr_eq("hello", "hel 10")
     True
@@ -561,8 +561,15 @@ def normalize(text: str):
     text = _normalize(text, ocr_eq.replacements, False, False)
     text = unicodedata.normalize("NFD", text)
     text = text.translate(CONFUSABLES)
+    text = _ACCENTS.sub("", text)
     text = unicodedata.normalize("NFC", text)
     return _normalize(text, ocr_eq.replacements)
+
+
+# Accents, and Japanese dakuten & handakuten:
+_ACCENTS = re.compile(
+    "[\u0300-\u036f\u0483-\u0489\u1ab0-\u1aff\u1dc0-\u1dff"
+    "\u3099-\u309c\ufe20-\ufe2f\uff9e\uff9f]")
 
 
 def _normalize(text: str, replacements,
