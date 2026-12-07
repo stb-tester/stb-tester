@@ -508,7 +508,7 @@ def ocr_eq(a: str, b: str) -> bool:
     `stbt.ocr` sometimes mistakes some characters, such as "O" instead of "0",
     especially when reading short fragments of text without enough context.
     ``ocr_eq`` wil treat such characters as equal to each other. It also ignores
-    spaces and punctuation. For example:
+    spaces, punctuation, and accents. For example:
 
     >>> ocr_eq("hello", "hel 10")
     True
@@ -518,8 +518,8 @@ def ocr_eq(a: str, b: str) -> bool:
     removing entries. The default mapping is:
 
     >>> ocr_eq.replacements
-    {'0': 'o', 'O': 'o',
-     '1': 'l', 'i': 'l', 'I': 'l', '|': 'l', '7': 'l',
+    {'O': 'o',
+     'i': 'l', '7': 'l',
      '2': 'z', 'Z': 'z',
      '4': 'A',
      '5': 's', 'S': 's',
@@ -528,7 +528,6 @@ def ocr_eq(a: str, b: str) -> bool:
      '8': 'B',
      'f': 'r', 'F': 'r',
      'ł': 't',
-     'm': 'rn',
      'C': 'c',
      'K': 'k',
      'P': 'p',
@@ -537,6 +536,11 @@ def ocr_eq(a: str, b: str) -> bool:
      'vv': 'w',
      'X': 'x',
      'Y': 'y'}
+
+    After these replacements, ``ocr_eq`` maps lookalike characters (such as
+    Greek "Ο") to Unicode's "prototype" for them (such as Latin "O") from
+    `confusables.txt <https://www.unicode.org/reports/tr39/>`__, and then
+    applies the replacements again.
 
     If you need to normalize a single string using this same algorithm, use
     ``ocr_eq.normalize``:
@@ -553,23 +557,34 @@ def normalize(text: str):
     if not isinstance(text, str):
         raise TypeError(
             f"stbt.ocr_eq.normalize: Expected a str, got {text!r}")
-    return _normalize(text, ocr_eq.replacements)
-
-
-def _normalize(text: str, replacements,
-               remove_whitespace=True, remove_punctuation=True) -> str:
-    for a, b in replacements.items():
+    from .confusables import CONFUSABLES
+    # Our replacements (e.g. ł → t):
+    for a, b in ocr_eq.replacements.items():
         text = text.replace(a, b)
-    if remove_whitespace:
-        text = "".join(c for c in text if not c.isspace())
-    if remove_punctuation:
-        text = "".join(c for c in text if unicodedata.category(c)[0] != 'P')
+    # Unicode confusable characters (UTS#39 confusables.txt), and strip accents:
+    text = unicodedata.normalize("NFD", text)
+    text = text.translate(CONFUSABLES)
+    text = _ACCENTS.sub("", text)
+    text = unicodedata.normalize("NFC", text)
+    # Our replacements again so that e.g. Greek Ο → O → o, same as Latin O.
+    for a, b in ocr_eq.replacements.items():
+        text = text.replace(a, b)
+    # Strip whitespace & punctuation:
+    text = "".join(c for c in text if not c.isspace())
+    text = "".join(c for c in text if unicodedata.category(c)[0] != 'P')
     return text
+
+
+# Accents, and Japanese dakuten & handakuten:
+_ACCENTS = re.compile(
+    "[\u0300-\u036f\u0483-\u0489\u1ab0-\u1aff\u1dc0-\u1dff"
+    "\u3099-\u309c\ufe20-\ufe2f\uff9e\uff9f]")
 
 
 class Replacements(collections.UserDict):
     def __setitem__(self, key: str, value: str) -> None:
-        value = _normalize(value, self, False, False)
+        for a, b in self.items():
+            value = value.replace(a, b)
         return super().__setitem__(key, value)
 
     def __delitem__(self, key):
@@ -577,8 +592,8 @@ class Replacements(collections.UserDict):
 
 
 ocr_eq.replacements = Replacements({
-    '0': 'o', 'O': 'o',
-    '1': 'l', 'i': 'l', 'I': 'l', '|': 'l', '7': 'l',
+    'O': 'o',
+    'i': 'l', '7': 'l',
     '2': 'z', 'Z': 'z',
     '4': 'A',
     '5': 's', 'S': 's',
@@ -587,7 +602,6 @@ ocr_eq.replacements = Replacements({
     '8': 'B',
     'f': 'r', 'F': 'r',
     'ł': 't',
-    'm': 'rn',
     'C': 'c',
     'K': 'k',
     'P': 'p',
