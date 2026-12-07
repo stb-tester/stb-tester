@@ -517,6 +517,20 @@ def test_ocr_eq_shouldnt_match(a, b):
     assert not stbt.ocr_eq(b, a)  # pylint:disable=arguments-out-of-order
 
 
+@pytest.mark.parametrize("a,b", [
+    ("ΤΟΚΥΟ", "TOKYO"),  # Greek
+    ("Сеть", "Cеть"),  # Cyrillic "С" vs Latin "C"
+    ("ё", "ë"),  # Cyrillic vs Latin, after decomposing
+    ("Ayarları", "Ayarlari"),
+    ("Ｎｅｔｆｌｉｘ", "Netflix"),
+    ("Rocky Ⅳ", "Rocky IV"),
+    ("ⅴⅴ", "w"),
+])
+def test_ocr_eq_confusables(a, b):
+    assert stbt.ocr_eq(a, b)
+    assert stbt.ocr_eq(b, a)  # pylint:disable=arguments-out-of-order
+
+
 def test_ocr_eq_shouldnt_match_other_entries_from_real_world_menus():
     items = {
         "Add channels",
@@ -615,7 +629,7 @@ def test_ocr_eq_replacements():
         stbt.ocr_eq.replacements = {"1": "l"}
         assert stbt.ocr_eq("hello", "he11o")
         assert not stbt.ocr_eq("hello", "hel 10")
-        assert stbt.ocr_eq.normalize("hel 10") == "hell0"
+        assert stbt.ocr_eq.normalize("hel 10") == "hellO"  # confusables
 
     with temporary_ocr_eq_replacements():
         # "I" is already normalized to "l"

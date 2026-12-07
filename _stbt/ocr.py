@@ -11,6 +11,7 @@ from typing import Optional
 import numpy
 
 from .config import get_config
+from .confusables import CONFUSABLES
 from .imgutils import (
     Color,
     ColorT,
@@ -538,6 +539,11 @@ def ocr_eq(a: str, b: str) -> bool:
      'X': 'x',
      'Y': 'y'}
 
+    After these replacements, ``ocr_eq`` maps lookalike characters (such as
+    Greek "Ο") to Unicode's "prototype" for them (such as Latin "O") from
+    `confusables.txt <https://www.unicode.org/reports/tr39/>`__, and then
+    applies the replacements again.
+
     If you need to normalize a single string using this same algorithm, use
     ``ocr_eq.normalize``:
 
@@ -553,6 +559,10 @@ def normalize(text: str):
     if not isinstance(text, str):
         raise TypeError(
             f"stbt.ocr_eq.normalize: Expected a str, got {text!r}")
+    text = _normalize(text, ocr_eq.replacements, False, False)
+    text = unicodedata.normalize("NFD", text)
+    text = text.translate(CONFUSABLES)
+    text = unicodedata.normalize("NFC", text)
     return _normalize(text, ocr_eq.replacements)
 
 

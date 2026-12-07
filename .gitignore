@@ -13,6 +13,7 @@ _stbt/libstbt.*.so
 docs/stbt.1
 dist/
 etc/stbt.conf
+extra/confusables-*.txt
 stb-tester-*.tar.gz
 stbt-control-relay
 stbt-controlc

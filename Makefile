@@ -59,6 +59,7 @@ INSTALL_PYLIB_FILES = \
     _stbt/android.py \
     _stbt/black.py \
     _stbt/config.py \
+    _stbt/confusables.py \
     _stbt/control.py \
     _stbt/core.py \
     _stbt/cv2_compat.py \
@@ -274,6 +275,16 @@ TAGS:
 _stbt/libstbt.$(platform).so : _stbt/sqdiff.c
 	$(CC) -shared -fPIC -O3 -o $@ _stbt/sqdiff.c $(CFLAGS)
 
+### Unicode confusables #####################################################
+
+UNICODE_VERSION = 18.0.0
+
+extra/confusables-%.txt:
+	curl -sSfL -o $@ https://www.unicode.org/Public/$*/security/confusables.txt
+
+update-confusables: extra/confusables-$(UNICODE_VERSION).txt
+	python3 extra/generate_confusables.py $< > _stbt/confusables.py
+
 ### Documentation ############################################################
 
 doc: docs/stbt.1
@@ -320,4 +331,4 @@ pypi-publish:
 .PHONY: check check-integrationtests
 .PHONY: check-pytest check-pylint install-for-test
 .PHONY: pypi-publish
-.PHONY: FORCE TAGS
+.PHONY: FORCE TAGS update-confusables
