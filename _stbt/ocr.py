@@ -11,7 +11,6 @@ from typing import Optional
 import numpy
 
 from .config import get_config
-from .confusables import CONFUSABLES
 from .imgutils import (
     Color,
     ColorT,
@@ -558,6 +557,7 @@ def normalize(text: str):
     if not isinstance(text, str):
         raise TypeError(
             f"stbt.ocr_eq.normalize: Expected a str, got {text!r}")
+    from .confusables import CONFUSABLES
     text = _normalize(text, ocr_eq.replacements, False, False)
     text = unicodedata.normalize("NFD", text)
     text = text.translate(CONFUSABLES)
