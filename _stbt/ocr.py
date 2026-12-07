@@ -558,14 +558,18 @@ def normalize(text: str):
         raise TypeError(
             f"stbt.ocr_eq.normalize: Expected a str, got {text!r}")
     from .confusables import CONFUSABLES
+    # Our replacements (e.g. ł → t):
     for a, b in ocr_eq.replacements.items():
         text = text.replace(a, b)
+    # Unicode confusable characters (UTS#39 confusables.txt), and strip accents:
     text = unicodedata.normalize("NFD", text)
     text = text.translate(CONFUSABLES)
     text = _ACCENTS.sub("", text)
     text = unicodedata.normalize("NFC", text)
+    # Our replacements again so that e.g. Greek Ο → O → o, same as Latin O.
     for a, b in ocr_eq.replacements.items():
         text = text.replace(a, b)
+    # Strip whitespace & punctuation:
     text = "".join(c for c in text if not c.isspace())
     text = "".join(c for c in text if unicodedata.category(c)[0] != 'P')
     return text
