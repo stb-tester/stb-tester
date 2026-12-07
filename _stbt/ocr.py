@@ -519,8 +519,8 @@ def ocr_eq(a: str, b: str) -> bool:
     removing entries. The default mapping is:
 
     >>> ocr_eq.replacements
-    {'0': 'o', 'O': 'o',
-     '1': 'l', 'i': 'l', 'I': 'l', '|': 'l', '7': 'l',
+    {'O': 'o',
+     'i': 'l', '7': 'l',
      '2': 'z', 'Z': 'z',
      '4': 'A',
      '5': 's', 'S': 's',
@@ -529,7 +529,6 @@ def ocr_eq(a: str, b: str) -> bool:
      '8': 'B',
      'f': 'r', 'F': 'r',
      'ł': 't',
-     'm': 'rn',
      'C': 'c',
      'K': 'k',
      'P': 'p',
@@ -587,8 +586,8 @@ class Replacements(collections.UserDict):
 
 
 ocr_eq.replacements = Replacements({
-    '0': 'o', 'O': 'o',
-    '1': 'l', 'i': 'l', 'I': 'l', '|': 'l', '7': 'l',
+    'O': 'o',
+    'i': 'l', '7': 'l',
     '2': 'z', 'Z': 'z',
     '4': 'A',
     '5': 's', 'S': 's',
@@ -597,7 +596,6 @@ ocr_eq.replacements = Replacements({
     '8': 'B',
     'f': 'r', 'F': 'r',
     'ł': 't',
-    'm': 'rn',
     'C': 'c',
     'K': 'k',
     'P': 'p',
