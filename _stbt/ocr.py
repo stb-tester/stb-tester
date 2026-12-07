@@ -558,12 +558,17 @@ def normalize(text: str):
         raise TypeError(
             f"stbt.ocr_eq.normalize: Expected a str, got {text!r}")
     from .confusables import CONFUSABLES
-    text = _normalize(text, ocr_eq.replacements, False, False)
+    for a, b in ocr_eq.replacements.items():
+        text = text.replace(a, b)
     text = unicodedata.normalize("NFD", text)
     text = text.translate(CONFUSABLES)
     text = _ACCENTS.sub("", text)
     text = unicodedata.normalize("NFC", text)
-    return _normalize(text, ocr_eq.replacements)
+    for a, b in ocr_eq.replacements.items():
+        text = text.replace(a, b)
+    text = "".join(c for c in text if not c.isspace())
+    text = "".join(c for c in text if unicodedata.category(c)[0] != 'P')
+    return text
 
 
 # Accents, and Japanese dakuten & handakuten:
@@ -572,20 +577,10 @@ _ACCENTS = re.compile(
     "\u3099-\u309c\ufe20-\ufe2f\uff9e\uff9f]")
 
 
-def _normalize(text: str, replacements,
-               remove_whitespace=True, remove_punctuation=True) -> str:
-    for a, b in replacements.items():
-        text = text.replace(a, b)
-    if remove_whitespace:
-        text = "".join(c for c in text if not c.isspace())
-    if remove_punctuation:
-        text = "".join(c for c in text if unicodedata.category(c)[0] != 'P')
-    return text
-
-
 class Replacements(collections.UserDict):
     def __setitem__(self, key: str, value: str) -> None:
-        value = _normalize(value, self, False, False)
+        for a, b in self.items():
+            value = value.replace(a, b)
         return super().__setitem__(key, value)
 
     def __delitem__(self, key):
