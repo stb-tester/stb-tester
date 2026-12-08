@@ -301,6 +301,9 @@ def test_region_translate():
         # Both region and y provided
         stbt.Region(2, 3, 2, 1).translate(stbt.Region(0, 0, 1, 1), 5)
 
+    assert stbt.Region(2, 3, 2, 1).translate(numpy.int64(1), numpy.int64(2)) \
+        == stbt.Region(3, 5, 2, 1)
+
 
 @pytest.mark.parametrize("frame,mask,threshold,expected", [
     # pylint:disable=line-too-long

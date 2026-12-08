@@ -413,7 +413,7 @@ class Region(namedtuple('Region', 'x y right bottom'),
         """
         try:
             p = x[0], x[1]
-        except TypeError:
+        except (TypeError, IndexError):
             p = x or 0, y or 0
         else:
             if y is not None:
